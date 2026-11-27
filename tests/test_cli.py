@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable
 from pathlib import Path
 
@@ -32,10 +33,13 @@ def test_version() -> None:
 
 
 def test_help_shows_disclaimer() -> None:
+    # CI (e.g. GITHUB_ACTIONS) makes rich emit colour codes that split option
+    # names, so strip ANSI escapes before matching.
     result = runner.invoke(cli.app, ["--help"], env={"COLUMNS": "200"})
     assert result.exit_code == 0
-    assert "written authorization" in result.output
-    assert "--recursive" in result.output
+    text = re.sub(r"\x1b\[[0-9;]*m", "", result.output)
+    assert "written authorization" in text
+    assert "--recursive" in text
 
 
 @respx.mock
